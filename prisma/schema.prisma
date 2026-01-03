@@ -1,0 +1,42 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  username  String   @unique
+  email     String?  @unique
+  name      String
+  password  String
+  role      String   @default("AGENT") // "ADMIN", "AGENT"
+  team      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  performances Performance[]
+}
+
+model Performance {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  month     String   // "YYYY-MM"
+  
+  csat      Float
+  aht       Float
+  attendance Float
+  
+  target_csat      Float @default(90)
+  target_aht       Float @default(300)
+  target_attendance Float @default(95)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, month])
+}
